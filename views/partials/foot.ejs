@@ -1,0 +1,10 @@
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>© <%= new Date().getFullYear() %> <%= me.name %> · Software Engineer | Full-Stack Development</p>
+    <p><a href="<%= me.github %>" target="_blank" rel="noopener">GitHub</a> · <a href="<%= me.linkedin %>" target="_blank" rel="noopener">LinkedIn</a></p>
+  </div>
+</footer>
+<% (typeof scripts !== 'undefined' ? scripts : []).forEach(s => { %><script src="/js/<%= s %>.js" defer></script>
+<% }) %></body>
+</html>

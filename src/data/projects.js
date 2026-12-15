@@ -1,0 +1,328 @@
+// Case-study content. Every field is optional: the page renders only the sections that have data,
+// so nothing is padded with invented detail. Add more fields as you document each project.
+const gh = (label, url) => ({ label, url });
+
+module.exports = [
+  {
+    slug: 'gittalk',
+    title: 'GitTalk',
+    kind: 'Generative AI · RAG',
+    status: 'Personal Project',
+    tagline: 'Ask questions about a GitHub repository in plain English and get answers that cite the source files.',
+    overview:
+      'A three-layer retrieval-augmented generation (RAG) application. A React client talks to an Express service that owns authentication and persistence, which calls a FastAPI service that owns retrieval and generation.',
+    problem: 'Understanding a codebase usually means searching through files by hand. GitTalk lets you ask a question in natural language and points to the files the answer came from.',
+    solution:
+      'Index each repository once with language-aware chunking and embeddings, then answer questions by retrieving the five most relevant chunks from that repository only and grounding Gemini\'s response in them.',
+    metrics: [
+      { v: '84%', l: 'Recall@5 on 25 queries' },
+      { v: '100%', l: 'repository-isolation accuracy' },
+      { v: '3', l: 'layers: React, Express, FastAPI' }
+    ],
+    features: [
+      { t: 'Repository ingestion pipeline', s: 'implemented' },
+      { t: 'Language-aware code chunking (1,000-character chunks, 150-character overlap)', s: 'implemented' },
+      { t: 'Batched embeddings (20 per batch, 4 s spacing) to respect API rate limits', s: 'implemented' },
+      { t: 'Repository-scoped top-5 retrieval with MongoDB Atlas Vector Search', s: 'implemented' },
+      { t: 'Gemini answers grounded in retrieved code, with source-file references', s: 'implemented' },
+      { t: 'JWT authentication in HTTP-only cookies', s: 'implemented' },
+      { t: 'Persistent, per-user chat history', s: 'implemented' }
+    ],
+    stack: {
+      Frontend: ['React'],
+      Backend: ['Express', 'FastAPI', 'Python'],
+      Data: ['MongoDB Atlas', 'Atlas Vector Search'],
+      AI: ['LangChain', 'Google Gemini']
+    },
+    tech: ['React', 'Express', 'Node.js', 'FastAPI', 'Python', 'LangChain', 'Google Gemini', 'MongoDB Atlas', 'Vector Search', 'RAG', 'REST APIs', 'JWT', 'JavaScript'],
+    graph: {
+      nodes: [
+        { id: 'client', label: 'React client', sub: 'chat UI', type: 'client', x: 85, y: 195, desc: 'The chat interface. Sends questions and receives answers with source-file references.' },
+        { id: 'express', label: 'Express API', sub: 'auth · chat history', type: 'api', x: 255, y: 195, desc: 'Handles authentication (JWT in HTTP-only cookies) and persists per-user chat history, keeping both separate from AI retrieval and generation.' },
+        { id: 'fastapi', label: 'FastAPI', sub: 'retrieve · generate', type: 'service', x: 425, y: 195, desc: 'The AI layer. Ingests repositories (chunking, embedding), retrieves the top 5 chunks for a repository and asks Gemini to answer from them.' },
+        { id: 'github', label: 'GitHub repo', sub: 'source code', type: 'ext', x: 425, y: 70, desc: 'The repository being indexed.' },
+        { id: 'atlas', label: 'MongoDB Atlas', sub: 'vector search · chats', type: 'data', x: 595, y: 110, desc: 'Stores embedded chunks with repository metadata for filtered vector search, and the application data such as chat history.' },
+        { id: 'gemini', label: 'Google Gemini', sub: 'generation', type: 'ai', x: 595, y: 290, desc: 'Generates the answer from the retrieved code chunks.' }
+      ],
+      edges: [
+        { from: 'client', to: 'express' }, { from: 'express', to: 'fastapi' },
+        { from: 'express', to: 'atlas' }, { from: 'fastapi', to: 'atlas' },
+        { from: 'fastapi', to: 'gemini' }, { from: 'github', to: 'fastapi', label: 'ingest' }
+      ],
+      trace: ['client', 'express', 'fastapi', 'atlas', 'fastapi', 'gemini', 'fastapi', 'express', 'client']
+    },
+    workflows: [
+      {
+        title: 'Ingestion',
+        steps: [
+          { t: 'Submit a repository', d: 'The user adds a GitHub repository from the client.' },
+          { t: 'Chunk the code', d: 'Language-aware chunking into 1,000-character chunks with 150 characters of overlap.' },
+          { t: 'Embed in batches', d: 'Chunks are embedded 20 at a time with 4 seconds between batches to stay inside API rate limits.' },
+          { t: 'Index with metadata', d: 'Embeddings are indexed in MongoDB Atlas Vector Search with repository metadata attached.' }
+        ]
+      },
+      {
+        title: 'Question answering',
+        steps: [
+          { t: 'Ask', d: 'The user asks a question; the cookie-held JWT identifies them.' },
+          { t: 'Authenticate and persist', d: 'Express verifies the user and owns the chat history.' },
+          { t: 'Retrieve', d: 'FastAPI runs a metadata-filtered vector search and takes the top 5 chunks for that repository.' },
+          { t: 'Generate', d: 'Gemini answers using those chunks as grounding.' },
+          { t: 'Respond', d: 'The answer returns with source-file references and is saved to the user\'s history.' }
+        ]
+      }
+    ],
+    frontend: ['React client for the chat experience, showing answers together with source-file references.'],
+    backend: [
+      'Express service: authentication and persistence (JWT in HTTP-only cookies, per-user chat history).',
+      'FastAPI service: repository ingestion, embedding, retrieval and generation, orchestrated with LangChain.'
+    ],
+    database: [
+      'MongoDB Atlas holds both the embedded code chunks and application data.',
+      'Each chunk carries repository metadata, which retrieval filters on to keep repositories isolated.'
+    ],
+    challenges: [
+      { c: 'Embedding API rate limits during ingestion', r: 'Embed in batches of 20 with 4 seconds between batches.' },
+      { c: 'Keeping one repository\'s answers from drawing on another\'s code', r: 'Metadata-filtered retrieval, verified at 100% repository-isolation accuracy.' },
+      { c: 'Splitting source code sensibly for retrieval', r: 'Language-aware chunking with overlap between chunks.' }
+    ],
+    decisions: [
+      { d: 'Three layers instead of one service', e: 'Authentication and persistence are separated from AI retrieval and generation.' },
+      { d: 'JWT in HTTP-only cookies', e: 'The token is not readable from page JavaScript.' },
+      { d: 'Repository-scoped top-5 retrieval', e: 'Gemini is grounded in a small, relevant set of chunks from the chosen repository.' }
+    ],
+    security: ['JWT stored in HTTP-only cookies.', 'Per-user chat histories.', 'Metadata filtering so retrieval stays inside the selected repository.'],
+    performance: ['Batched, spaced embedding requests to respect rate limits.', 'Top-5 retrieval keeps the context passed to the model small.'],
+    testing: ['Evaluated on 25 queries: 84% Recall@5 and 100% repository-isolation accuracy.'],
+    links: { github: [gh('GitHub repository', 'https://github.com/payaltalreja08/GiT-Talk/tree/main/GitTalk-main')], live: '' }
+  },
+
+  {
+    slug: 'collabrix',
+    title: 'Collabrix',
+    kind: 'Full-stack · Data engineering',
+    status: 'Deployed',
+    tagline: 'Influencer discovery, analytics and campaign management for brands and creators.',
+    overview:
+      'A deployed MERN influencer-marketplace platform with brand–creator workflows, campaign pitching and campaign-scoped offers across 12 creator categories. Containerised Airflow and Spark pipelines keep YouTube analytics fresh.',
+    problem: 'Brands need to find creators and see how their channels perform, and creators need a channel to pitch campaigns and talk to brands.',
+    solution: 'One platform for discovery, analytics, campaign offers and messaging, with scheduled data pipelines feeding the analytics.',
+    metrics: [
+      { v: '12', l: 'creator categories' },
+      { v: '24 h', l: 'YouTube analytics sync' },
+      { v: '≤10', l: 'recent videos per channel' }
+    ],
+    features: [
+      { t: 'Brand–creator workflows with campaign pitching and campaign-scoped offers', s: 'implemented' },
+      { t: 'REST APIs secured with JWT and role-based access control (brand vs influencer)', s: 'implemented' },
+      { t: 'Containerised Airflow ETL syncing YouTube analytics every 24 hours', s: 'implemented' },
+      { t: 'Spark processing of channel and video metrics (views, likes, comments, subscribers)', s: 'implemented' },
+      { t: 'Real-time messaging: typing indicators, online/offline presence, access-controlled threads', s: 'implemented' },
+      { t: 'Campaign notifications', s: 'implemented' }
+    ],
+    stack: {
+      Frontend: ['React'],
+      Backend: ['Node.js', 'Express', 'Socket.IO'],
+      Data: ['MongoDB', 'Apache Airflow', 'Apache Spark', 'YouTube Data API'],
+      Infra: ['Docker']
+    },
+    tech: ['React', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'REST APIs', 'JWT', 'RBAC', 'Socket.IO', 'Apache Airflow', 'Apache Spark', 'ETL Pipelines', 'Docker', 'Event-Driven Architecture'],
+    graph: {
+      nodes: [
+        { id: 'client', label: 'React client', sub: 'brands · creators', type: 'client', x: 85, y: 195, desc: 'The web app used by brands and creators.' },
+        { id: 'api', label: 'Express REST API', sub: 'JWT · RBAC', type: 'api', x: 255, y: 105, desc: 'REST endpoints for campaigns, pitches and offers. Brand and influencer permissions are separated with role-based access control.' },
+        { id: 'socket', label: 'Socket.IO', sub: 'messaging · presence', type: 'service', x: 255, y: 285, desc: 'Real-time messaging with typing indicators, online/offline presence, access-controlled threads and campaign notifications.' },
+        { id: 'mongo', label: 'MongoDB', sub: 'application data', type: 'data', x: 425, y: 195, desc: 'The MERN application database.' },
+        { id: 'airflow', label: 'Apache Airflow', sub: 'daily ETL · Docker', type: 'service', x: 425, y: 335, desc: 'Containerised workflows that sync YouTube analytics every 24 hours, for up to 10 recent videos per channel.' },
+        { id: 'yt', label: 'YouTube Data API', sub: 'source', type: 'ext', x: 595, y: 335, desc: 'Source of channel and video analytics.' },
+        { id: 'spark', label: 'Apache Spark', sub: 'metrics processing', type: 'service', x: 595, y: 200, desc: 'Processes channel and video metrics: views, likes, comments and subscribers.' }
+      ],
+      edges: [
+        { from: 'client', to: 'api' }, { from: 'client', to: 'socket' }, { from: 'api', to: 'mongo' },
+        { from: 'airflow', to: 'yt', label: 'extract' }, { from: 'airflow', to: 'spark', label: 'process' }
+      ],
+      trace: ['airflow', 'yt', 'airflow', 'spark'],
+      traceLabel: 'Run the daily pipeline'
+    },
+    workflows: [
+      {
+        title: 'Analytics pipeline',
+        steps: [
+          { t: 'Schedule', d: 'An Airflow workflow, running in Docker, fires every 24 hours.' },
+          { t: 'Extract', d: 'Pull analytics from the YouTube Data API for up to 10 recent videos per channel.' },
+          { t: 'Transform', d: 'Apache Spark processes channel and video metrics: views, likes, comments, subscribers.' }
+        ]
+      },
+      {
+        title: 'Real-time messaging',
+        steps: [
+          { t: 'Connect', d: 'Clients connect over Socket.IO and show online or offline presence.' },
+          { t: 'Join a thread', d: 'Threads are access-controlled, so only permitted participants can join.' },
+          { t: 'Chat', d: 'Typing indicators and messages flow in real time; campaign notifications are delivered the same way.' }
+        ]
+      }
+    ],
+    frontend: ['React interface for brand and creator workflows, campaign pitching and offers, and real-time messaging.'],
+    backend: [
+      'Node.js and Express REST APIs secured with JWT and role-based access control.',
+      'Socket.IO for real-time messaging, presence and notifications.',
+      'Airflow DAGs for scheduled ETL, with Spark for metric processing.'
+    ],
+    database: ['MongoDB as the application database in the MERN stack.'],
+    security: ['JWT authentication.', 'Role-based access control separating brand and influencer permissions across campaign, offer and messaging workflows.', 'Access-controlled message threads.'],
+    performance: ['Pipeline work (extraction and metric processing) runs on a 24-hour schedule, away from request handling.'],
+    links: { github: [], live: 'https://collabrix-v7l5.onrender.com/' }
+  },
+
+  {
+    slug: 'nebula-flow',
+    title: 'Nebula Flow',
+    kind: 'Full-stack · Collaboration',
+    status: 'Team Project',
+    tagline: 'A GitHub-integrated workspace for repository management, project tracking and team collaboration.',
+    overview: 'Pulls repository and collaborator data from GitHub to set up teams automatically, then adds project timelines, contributor analytics and real-time messaging on top.',
+    problem: 'College projects and hackathons often lack a centralized platform for planning, progress tracking, communication, and repository collaboration. General project-management tools can be difficult for student teams to adopt and may not bring these workflows together.',
+    features: [
+      { t: 'GitHub OAuth and GitHub API integration for repository and collaborator data', s: 'implemented' },
+      { t: 'Automated team grouping from repository collaborators', s: 'implemented' },
+      { t: 'Role-based access control for collaborative workflows', s: 'implemented' },
+      { t: 'Real-time group messaging with Socket.IO and automated email notifications', s: 'implemented' },
+      { t: 'Interactive Gantt charts and contributor analytics', s: 'implemented' }
+    ],
+    stack: {
+      Frontend: ['React'],
+      Backend: ['Node.js', 'Express', 'Socket.IO'],
+      Data: ['MongoDB'],
+      Integrations: ['GitHub OAuth', 'GitHub API']
+    },
+    tech: ['React', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'Socket.IO', 'GitHub OAuth', 'GitHub', 'RBAC', 'REST APIs'],
+    graph: {
+      nodes: [
+        { id: 'client', label: 'React client', sub: 'Gantt · analytics', type: 'client', x: 85, y: 195, desc: 'Interactive Gantt charts, contributor analytics and group chat.' },
+        { id: 'api', label: 'Express API', sub: 'OAuth · RBAC', type: 'api', x: 255, y: 195, desc: 'Handles GitHub OAuth, role-based access control and team grouping.' },
+        { id: 'github', label: 'GitHub API', sub: 'repos · collaborators', type: 'ext', x: 425, y: 80, desc: 'Source of repository and collaborator data.' },
+        { id: 'mongo', label: 'MongoDB', sub: 'application data', type: 'data', x: 425, y: 195, desc: 'The application database.' },
+        { id: 'socket', label: 'Socket.IO', sub: 'group messaging', type: 'service', x: 255, y: 320, desc: 'Real-time group messaging.' },
+        { id: 'email', label: 'Email', sub: 'notifications', type: 'ext', x: 425, y: 320, desc: 'Automated email notifications.' }
+      ],
+      edges: [
+        { from: 'client', to: 'api' }, { from: 'api', to: 'github' }, { from: 'api', to: 'mongo' },
+        { from: 'client', to: 'socket' }, { from: 'api', to: 'email' }
+      ],
+      trace: ['client', 'api', 'github', 'api', 'mongo', 'api', 'client']
+    },
+    frontend: ['React interface with interactive Gantt charts and contributor analytics.'],
+    backend: ['Node.js and Express with GitHub OAuth and role-based access control.', 'Socket.IO group messaging and automated email notifications.'],
+    security: ['GitHub OAuth for sign-in.', 'Role-based access control for collaborative workflows.'],
+    links: { github: [gh('GitHub repository', 'https://github.com/MansiJagta/nebula-flow')], live: '' }
+  },
+
+  {
+    slug: 'digital-wallet',
+    title: 'Digital Wallet',
+    kind: 'Backend · Spring Boot',
+    status: 'Personal Project',
+    tagline: 'A production-style Spring Boot backend for wallets, peer-to-peer transfers and spending analytics.',
+    overview: 'A stateless, JWT-secured REST backend. Every user gets a wallet on registration and can move money to other users, see history and view spending analytics.',
+    metrics: [{ v: '9', l: 'REST endpoints' }, { v: 'Java 17', l: 'Spring Boot 3.2.4' }],
+    features: [
+      { t: 'Signup and login with JWT tokens', s: 'implemented' },
+      { t: 'Wallet created automatically for every user', s: 'implemented' },
+      { t: 'Peer-to-peer transfers between registered users', s: 'implemented' },
+      { t: 'Balance inquiries and transaction history', s: 'implemented' },
+      { t: 'QR code generated for every user (ZXing)', s: 'implemented' },
+      { t: 'Analytics: total and monthly spending', s: 'implemented' },
+      { t: 'Global exception handling with consistent API errors', s: 'implemented' },
+      { t: 'Matching React/Vite frontend', s: 'in progress' }
+    ],
+    stack: {
+      Backend: ['Java 17', 'Spring Boot 3.2.4', 'Spring Security', 'Spring Data JPA (Hibernate)'],
+      Data: ['PostgreSQL'],
+      Libraries: ['ZXing', 'SLF4J']
+    },
+    tech: ['Java', 'Spring Boot', 'Spring Security', 'PostgreSQL', 'SQL', 'JWT', 'REST APIs'],
+    graph: {
+      nodes: [
+        { id: 'client', label: 'API client', sub: 'React/Vite (in progress)', type: 'client', x: 85, y: 195, desc: 'Any HTTP client. A React/Vite frontend is in development.' },
+        { id: 'sec', label: 'Spring Security', sub: 'stateless JWT', type: 'api', x: 255, y: 195, desc: 'Authenticates each request from its JWT. No server-side session.' },
+        { id: 'ctrl', label: 'REST controllers', sub: 'auth · wallet · tx', type: 'service', x: 425, y: 195, desc: 'Endpoints for auth, wallet, transactions, QR codes and analytics.' },
+        { id: 'err', label: 'Exception handler', sub: 'global', type: 'service', x: 425, y: 70, desc: 'Centralised error management for consistent API responses.' },
+        { id: 'qr', label: 'ZXing', sub: 'QR PNG', type: 'ext', x: 425, y: 320, desc: 'Generates a unique QR code image for each user.' },
+        { id: 'jpa', label: 'Spring Data JPA', sub: 'Hibernate', type: 'service', x: 595, y: 120, desc: 'ORM layer.' },
+        { id: 'pg', label: 'PostgreSQL', sub: 'walletdb', type: 'data', x: 595, y: 270, desc: 'Stores users, wallets and transactions.' }
+      ],
+      edges: [
+        { from: 'client', to: 'sec' }, { from: 'sec', to: 'ctrl' }, { from: 'ctrl', to: 'err' },
+        { from: 'ctrl', to: 'qr' }, { from: 'ctrl', to: 'jpa' }, { from: 'jpa', to: 'pg' }
+      ],
+      trace: ['client', 'sec', 'ctrl', 'jpa', 'pg', 'jpa', 'ctrl', 'sec', 'client']
+    },
+    api: [
+      { m: 'POST', p: '/api/auth/signup', d: 'Create a new account', auth: false },
+      { m: 'POST', p: '/api/auth/login', d: 'Authenticate and receive a JWT', auth: false },
+      { m: 'GET', p: '/api/wallet/balance', d: 'Current balance', auth: true },
+      { m: 'POST', p: '/api/wallet/add-money', d: 'Add funds to your own wallet', auth: true },
+      { m: 'POST', p: '/api/transactions/send', d: 'Send money to another user by ID', auth: true },
+      { m: 'GET', p: '/api/transactions/history', d: 'Sent and received history', auth: true },
+      { m: 'GET', p: '/api/qr/generate?userId={id}', d: 'User ID as a PNG QR code', auth: true },
+      { m: 'GET', p: '/api/analytics/total-spent', d: 'Sum of all outgoing transfers', auth: true },
+      { m: 'GET', p: '/api/analytics/monthly-spending', d: 'Spending grouped by month', auth: true }
+    ],
+    backend: ['Java 17 with Spring Boot 3.2.4 and Spring Security.', 'Stateless JWT authentication; token lifetime configured by environment.', 'Centralised exception handling and SLF4J logging.'],
+    database: ['PostgreSQL via Spring Data JPA (Hibernate).', 'Hibernate manages the schema in development.'],
+    security: ['Stateless JWT-based authentication.', 'Every endpoint except signup and login requires a token.', 'JWT secret and database credentials come from configuration, not code.'],
+    links: { github: [gh('GitHub repository', 'https://github.com/payaltalreja08/DigitalWallet_SpringBoot')], live: '' }
+  },
+
+  {
+    slug: 'skillforge',
+    title: 'SkillForge',
+    kind: 'Full-stack · E-learning',
+    status: 'Personal Project',
+    tagline: 'An e-learning platform with course management, HLS video, quizzes and instructor analytics.',
+    overview: 'A MERN e-learning platform split into a backend API and a React + Vite frontend, covering course creation and purchases, video playback, interactive learning and instructor insights.',
+    features: [
+      { t: 'Course management and purchases', s: 'implemented' },
+      { t: 'JWT and Google OAuth authentication', s: 'implemented' },
+      { t: 'Cloudinary HLS video streaming and playback', s: 'implemented' },
+      { t: 'Instructor dashboards and analytics', s: 'implemented' },
+      { t: 'Reviews, video-level comments and discussions', s: 'implemented' },
+      { t: 'Interactive quizzes', s: 'implemented' }
+    ],
+    stack: {
+      Frontend: ['React', 'Vite'],
+      Backend: ['Node.js', 'Express'],
+      Data: ['MongoDB'],
+      Services: ['Cloudinary (HLS)', 'Google OAuth']
+    },
+    tech: ['React', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'JWT', 'Google OAuth', 'REST APIs'],
+    graph: {
+      nodes: [
+        { id: 'client', label: 'React + Vite', sub: 'dashboards · player', type: 'client', x: 85, y: 195, desc: 'Instructor dashboards, course creation and purchases, HLS video playback, analytics, quizzes, reviews and discussion.' },
+        { id: 'api', label: 'Express API', sub: 'JWT · OAuth', type: 'api', x: 255, y: 195, desc: 'Course management, purchases, authentication, analytics, reviews, comments and quizzes.' },
+        { id: 'google', label: 'Google OAuth', sub: 'sign-in', type: 'ext', x: 255, y: 70, desc: 'Third-party sign-in.' },
+        { id: 'mongo', label: 'MongoDB', sub: 'application data', type: 'data', x: 425, y: 120, desc: 'The application database.' },
+        { id: 'cloud', label: 'Cloudinary', sub: 'HLS streaming', type: 'ext', x: 425, y: 290, desc: 'Hosts and streams course video using HLS.' }
+      ],
+      edges: [{ from: 'client', to: 'api' }, { from: 'api', to: 'google' }, { from: 'api', to: 'mongo' }, { from: 'api', to: 'cloud' }, { from: 'client', to: 'cloud' }],
+      trace: ['client', 'api', 'mongo', 'api', 'cloud', 'client']
+    },
+    backend: ['Node.js and Express API with JWT and Google OAuth.', 'Cloudinary HLS streaming, instructor analytics, reviews, video-level comments, quizzes.'],
+    frontend: ['React + Vite client with instructor dashboards, course creation and purchases, HLS playback, analytics, quizzes, reviews and discussion.'],
+    links: { github: [gh('Backend repository', 'https://github.com/payaltalreja08/SkillForge-Backend'), gh('Frontend repository', 'https://github.com/payaltalreja08/SkillForge-Frontend')], live: '' }
+  },
+
+  {
+    slug: 'code-flow-x',
+    title: 'Code Flow X',
+    kind: 'Full-stack · MVP',
+    status: 'In Development',
+    tagline: 'A workspace where multiple collaborators can work at the same time.',
+    overview: 'A MERN-stack collaboration project. A basic prototype and MVP are ready.',
+    problem: "Multiple developers working in a shared code environment can lose time to merge conflicts and overwriting each other's work. Code Flow X explores real-time collaboration for small teams, with the MVP limited to two or three users to keep coordination and conflict resolution manageable.",
+    features: [{ t: 'Simultaneous multi-user collaboration (prototype / MVP)', s: 'implemented' }],
+    stack: { Stack: ['MongoDB', 'Express', 'React', 'Node.js'] },
+    tech: ['MongoDB', 'Express', 'React', 'Node.js', 'JavaScript'],
+    links: { github: [gh('GitHub repository', 'https://github.com/payaltalreja08/code-flow-x')], live: '' }
+  }
+];

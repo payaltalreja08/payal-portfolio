@@ -1,0 +1,196 @@
+<%- include('partials/head') %>
+
+<section class="hero wrap" id="top">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="dot"></span><span class="hero-label-desktop"><%= profile.positioning %></span><span class="hero-label-mobile">SOFTWARE ENGINEER · FULL-STACK · AI</span></p>
+    <h1><%= profile.headline %></h1>
+    <h2 class="hero-secondary"><%= profile.secondary %></h2>
+    <p class="lead"><%= profile.intro %></p>
+    <div class="actions">
+      <a class="btn solid" href="#projects">View projects</a>
+      <% if (hasResume) { %><a class="btn" href="/resume.pdf" download>Download resume</a><% } %>
+      <a class="btn" href="#contact">Contact</a>
+    </div>
+    <p class="social">
+      <a href="<%= profile.github %>" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="<%= profile.linkedin %>" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="<%= profile.leetcode %>" target="_blank" rel="noopener">LeetCode ↗</a>
+    </p>
+  </div>
+  <div class="hero-visual">
+    <%- include('partials/graph', { graph: heroGraph, label: 'Interactive system map', id: 'graph-hero' }) %>
+  </div>
+</section>
+
+<section class="section wrap reveal" id="about" aria-labelledby="about-h">
+  <p class="eyebrow">About</p>
+  <h2 id="about-h">Beyond the Code</h2>
+  <div class="bento">
+    <article class="tile t-text">
+      <% profile.about.forEach(p => { %><p><%= p %></p><% }) %>
+    </article>
+    <% const photo = (typeof findImage === 'function') ? findImage('profile') : null; %>
+    <figure class="tile t-photo">
+      <% if (photo) { %><img src="<%= photo %>" alt="Portrait of <%= profile.name %>" width="320" height="400" loading="lazy">
+      <% } else { %>
+      <div class="photo-ph">
+        <svg viewBox="0 0 64 64" width="64" aria-hidden="true"><circle cx="32" cy="23" r="11"/><path d="M11 56c2-13 11-19 21-19s19 6 21 19"/></svg>
+        <strong>Your photo here</strong>
+        <small>Save as <code>public/images/profile.jpg</code></small>
+      </div>
+      <% } %>
+    </figure>
+    <% profile.stats.forEach(s => { %>
+    <div class="tile t-stat"><b><%= s.value %></b><span><%= s.label %></span></div>
+    <% }) %>
+    <article class="tile t-edu">
+      <p class="eyebrow">Education</p>
+      <h3><%= profile.education.school %></h3>
+      <p class="muted"><%= profile.education.degree %> · CGPA <%= profile.education.cgpa %> · <%= profile.education.graduation %></p>
+    </article>
+    <article class="tile t-ach">
+      <p class="eyebrow">Highlights</p>
+      <ul><% profile.achievements.forEach(a => { %><li><%= a %></li><% }) %></ul>
+    </article>
+  </div>
+</section>
+
+<section class="section wrap reveal" id="experience" aria-labelledby="exp-h">
+  <p class="eyebrow">Experience</p>
+  <h2 id="exp-h">Professional Experience</h2>
+  <ol class="timeline">
+    <% experience.forEach((e, i) => { %>
+    <li>
+      <details class="xp" <%= i === 0 ? 'open' : '' %>>
+        <summary>
+          <span class="xp-period"><%= e.period %></span>
+          <span class="xp-title"><strong><%= e.role %></strong> · <%= e.company %></span>
+          <span class="xp-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="xp-body">
+          <% if (e.problem) { %><div class="xp-block"><h4><%= e.id === 'mastercard' ? 'Project overview' : 'Problem' %></h4><p><%= e.problem %></p></div><% } %>
+          <div class="xp-block"><h4>What I built</h4><ul><% e.contributions.forEach(c => { %><li><%= c %></li><% }) %></ul></div>
+          <% if (e.challenges) { %><div class="xp-block"><h4>Technical challenges</h4><ul><% e.challenges.forEach(c => { %><li><%= c %></li><% }) %></ul></div><% } %>
+          <% if (e.outcomes) { %><div class="xp-block"><h4>Outcome</h4><ul><% e.outcomes.forEach(c => { %><li><%= c %></li><% }) %></ul></div><% } %>
+          <% if (e.tech && e.tech.length) { %><ul class="chips"><% e.tech.forEach(t => { %><li><%= t %></li><% }) %></ul><% } %>
+          <% if (e.note) { %><p class="note"><%= e.note %></p><% } %>
+        </div>
+      </details>
+    </li>
+    <% }) %>
+  </ol>
+</section>
+
+<section class="section wrap reveal" id="projects" aria-labelledby="proj-h">
+  <p class="eyebrow">Selected work</p>
+  <h2 id="proj-h">Selected Projects</h2>
+  <p class="section-lead">Each project opens into a case study: architecture, workflows, API and data design, trade-offs and what is built versus still in progress.</p>
+  <div class="cards">
+    <% projects.forEach((p, i) => { %>
+    <a class="card <%= i < 2 ? 'card-feature' : '' %>" href="/projects/<%= p.slug %>">
+      <div class="card-top">
+        <span class="badge"><%= p.status %></span>
+        <span class="muted small"><%= String(i + 1).padStart(2, '0') %></span>
+      </div>
+      <p class="eyebrow"><%= p.kind %></p>
+      <h3><%= p.title %></h3>
+      <p class="muted"><%= p.tagline %></p>
+      <% if (p.metrics && i < 2) { %><ul class="metrics"><% p.metrics.slice(0, 3).forEach(m => { %><li><b><%= m.v %></b><span><%= m.l %></span></li><% }) %></ul><% } %>
+      <ul class="chips"><% Object.values(p.stack).flat().slice(0, i < 2 ? 6 : 4).forEach(t => { %><li><%= t %></li><% }) %></ul>
+      <span class="more">Read case study <span aria-hidden="true">→</span></span>
+    </a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section wrap reveal" id="skills" aria-labelledby="skills-h">
+  <p class="eyebrow">Capabilities</p>
+  <h2 id="skills-h">Technical Skills</h2>
+  <p class="section-lead">Select a technology to see the projects or roles that used it. <span class="legend"><i class="lg lg-p"></i> used in a project or role</span> <span class="legend"><i class="lg lg-c"></i> listed or studied, not shown in a project here</span></p>
+  <div class="skills-layout">
+    <div class="skills-map">
+      <% skills.forEach(g => { %>
+      <div class="skill-group">
+        <h3><%= g.category %></h3>
+        <ul class="skill-chips">
+          <% g.items.forEach(s => { %><li><button type="button" class="skill <%= s.level %>" data-skill="<%= s.name %>" aria-pressed="false"><%= s.name %></button></li><% }) %>
+        </ul>
+      </div>
+      <% }) %>
+    </div>
+    <aside class="skill-detail" id="skill-detail" aria-live="polite">
+      <p class="eyebrow">Selected</p>
+      <h3 data-sd-name>Pick a technology</h3>
+      <p class="muted" data-sd-text>Filled chips are backed by a project or role. Outlined chips are skills I list but can't point to a project for yet.</p>
+      <ul class="sd-links" data-sd-links></ul>
+    </aside>
+  </div>
+  <script type="application/json" id="skills-data"><%- JSON.stringify(skills).replace(/</g, '\\u003c') %></script>
+</section>
+
+<section class="section wrap reveal" id="hackathons" aria-labelledby="hack-h">
+  <p class="eyebrow">Hackathons</p>
+  <h2 id="hack-h">Built under a deadline</h2>
+  <div class="hack-grid">
+    <% hackathons.forEach(h => { %>
+    <article class="tile hack">
+      <p class="eyebrow"><%= h.event %></p>
+      <h3><%= h.title %></h3>
+      <p><%= h.summary %></p>
+      <% if (h.result) { %><p class="badge-line"><span class="badge"><%= h.result %></span></p><% } %>
+      <h4>Built</h4>
+      <ul><% h.built.forEach(b => { %><li><%= b %></li><% }) %></ul>
+      <% if (h.planned.length) { %><h4>Extending <span class="badge planned">planned</span></h4><ul><% h.planned.forEach(b => { %><li><%= b %></li><% }) %></ul><% } %>
+    </article>
+    <% }) %>
+  </div>
+</section>
+
+<section class="section wrap reveal" id="ask" aria-labelledby="ask-h">
+  <p class="eyebrow">Ask my portfolio</p>
+  <h2 id="ask-h">Questions, answered from verified facts</h2>
+  <div class="ask">
+    <p class="mode-note" id="ask-mode" data-mode="<%= assistantMode %>">
+      <% if (assistantMode === 'gemini') { %><span class="badge">AI answers</span> Powered by Gemini, but it only sees passages retrieved from this portfolio and cites them.
+      <% } else { %><span class="badge planned">Searchable FAQ</span> <% } %>
+    </p>
+    <div class="chat" id="chat" aria-live="polite" aria-label="Conversation"></div>
+    <form class="ask-form" id="ask-form" novalidate>
+      <label class="sr" for="ask-input">Your question</label>
+      <input id="ask-input" name="question" type="text" maxlength="300" autocomplete="off" placeholder="e.g. Which projects demonstrate real-time communication?" required>
+      <button class="btn solid" type="submit">Ask</button>
+    </form>
+    <ul class="suggest" id="ask-suggest">
+      <% ['What backend technologies has Payal worked with?', 'Explain the architecture of GitTalk', 'What did Payal contribute during her Mastercard internship?', 'Which projects demonstrate real-time communication?', 'What technical challenges has she solved?'].forEach(q => { %>
+      <li><button type="button" class="chip-btn"><%= q %></button></li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+
+<section class="section wrap reveal contact" id="contact" aria-labelledby="contact-h">
+  <div class="contact-grid">
+    <div>
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact-h">Get in Touch</h2>
+      <p class="lead">I'm interested in software engineering opportunities where I can contribute, collaborate, and continue growing as a developer. Feel free to reach out regarding opportunities, projects, or technical discussions.</p>
+      <ul class="contact-links">
+        <li><a href="mailto:<%= profile.email %>"><%= profile.email %></a></li>
+        <li><a href="<%= profile.linkedin %>" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+        <li><a href="<%= profile.github %>" target="_blank" rel="noopener">GitHub ↗</a></li>
+        <% if (hasResume) { %><li><a href="/resume.pdf" download>Download resume</a></li><% } %>
+      </ul>
+    </div>
+    <form class="form" id="contact-form" action="/api/contact" method="post" novalidate>
+      <div class="field"><label for="c-name">Name</label><input id="c-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80"><p class="err" data-err="name"></p></div>
+      <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required maxlength="120"><p class="err" data-err="email"></p></div>
+      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="5" required minlength="10" maxlength="2000"></textarea><p class="err" data-err="message"></p></div>
+      <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button class="btn solid" type="submit" id="c-submit">Send message</button>
+      <p class="form-status" id="c-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<% const scripts = ['ui', 'graph', 'skills', 'assistant', 'contact']; %>
+<%- include('partials/foot', { scripts }) %>

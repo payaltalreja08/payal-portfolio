@@ -1,0 +1,117 @@
+<%- include('partials/head') %>
+<% const feat = project.features || []; const shot = findImage(project.slug); %>
+<article class="wrap case">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/#projects">← All projects</a></nav>
+
+  <header class="case-head">
+    <p class="eyebrow"><%= project.kind %> <span class="badge"><%= project.status %></span></p>
+    <h1><%= project.title %></h1>
+    <p class="lead"><%= project.tagline %></p>
+    <div class="actions">
+      <% if (project.links.live) { %><a class="btn solid" href="<%= project.links.live %>" target="_blank" rel="noopener">Live demo ↗</a><% } %>
+      <% project.links.github.forEach((g, i) => { %><a class="btn <%= (!project.links.live && i === 0) ? 'solid' : '' %>" href="<%= g.url %>" target="_blank" rel="noopener"><%= g.label %> ↗</a><% }) %>
+    </div>
+    <% if (project.metrics) { %><ul class="metrics big"><% project.metrics.forEach(m => { %><li><b><%= m.v %></b><span><%= m.l %></span></li><% }) %></ul><% } %>
+  </header>
+
+  <div class="case-layout">
+    <aside class="toc" aria-label="On this page">
+      <p class="eyebrow">On this page</p>
+      <ol>
+        <li><a href="#overview">Overview</a></li>
+        <% if (feat.length) { %><li><a href="#features">Features</a></li><% } %>
+        <% if (project.graph) { %><li><a href="#architecture">Architecture</a></li><% } %>
+        <% if (project.workflows) { %><li><a href="#workflow">Workflow</a></li><% } %>
+        <li><a href="#deep-dive">Engineering deep dive</a></li>
+        <li><a href="#stack">Tech stack</a></li>
+      </ol>
+    </aside>
+
+    <div class="case-main">
+      <section id="overview" class="block">
+        <h2>Overview</h2>
+        <p><%= project.overview %></p>
+        <% if (project.problem || project.solution) { %>
+        <div class="two">
+          <% if (project.problem) { %><div class="tile"><h3>Problem</h3><p><%= project.problem %></p></div><% } %>
+          <% if (project.solution) { %><div class="tile"><h3>Solution</h3><p><%= project.solution %></p></div><% } %>
+        </div>
+        <% } %>
+      </section>
+
+      <% if (shot) { %><img class="shot" src="<%= shot %>" alt="Screenshot of <%= project.title %>" loading="lazy"><% } %>
+
+      <% if (feat.length) { %>
+      <section id="features" class="block">
+        <h2>Key features</h2>
+       
+        <ul class="features">
+          <% feat.forEach(f => { %><li><span class="badge <%= f.s === 'implemented' ? '' : 'planned' %>"><%= f.s %></span><%= f.t %></li><% }) %>
+        </ul>
+      </section>
+      <% } %>
+
+      <% if (project.graph) { %>
+      <section id="architecture" class="block">
+        <h2>System architecture</h2>
+        <p class="muted small">Interactive. Select a component, or trace a request through the system. Only components documented for this project are shown.</p>
+        <%- include('partials/graph', { graph: project.graph, label: project.title + ' architecture', id: 'graph-case' }) %>
+      </section>
+      <% } %>
+
+      <% if (project.workflows) { %>
+      <section id="workflow" class="block">
+        <h2>End-to-end workflow</h2>
+        <div class="tabs" data-tabs>
+          <div class="tablist" role="tablist" aria-label="Workflows">
+            <% project.workflows.forEach((w, i) => { %><button role="tab" id="tab-wf<%= i %>" aria-controls="wf<%= i %>" aria-selected="<%= i === 0 %>" <%= i ? 'tabindex=-1' : '' %>><%= w.title %></button><% }) %>
+          </div>
+          <% project.workflows.forEach((w, i) => { %>
+          <div class="tabpanel" role="tabpanel" id="wf<%= i %>" aria-labelledby="tab-wf<%= i %>" <%= i ? 'hidden' : '' %>>
+            <ol class="steps"><% w.steps.forEach(s => { %><li><b><%= s.t %></b><span><%= s.d %></span></li><% }) %></ol>
+          </div>
+          <% }) %>
+        </div>
+      </section>
+      <% } %>
+
+      <section id="deep-dive" class="block">
+        <div class="block-head"><h2>Engineering deep dive</h2><button class="btn small" type="button" id="expand-all" aria-pressed="false">Expand all</button></div>
+        <% const list = (title, arr, open) => { if (!arr || !arr.length) return; %>
+        <details class="dd" <%= open ? 'open' : '' %>><summary><%= title %></summary><ul><% arr.forEach(x => { %><li><%= x %></li><% }) %></ul></details>
+        <% }; %>
+        <% list('Frontend implementation', project.frontend, true); list('Backend implementation', project.backend, true); list('Database architecture', project.database, false); %>
+        <% if (project.api) { %>
+        <details class="dd"><summary>API design</summary>
+          <div class="api-table small-table">
+            <% project.api.forEach(a => { %><div class="api-row"><span class="method m-<%= a.m.toLowerCase() %>"><%= a.m %></span><code><%= a.p %></code><span class="muted"><%= a.d %></span><span class="badge <%= a.auth ? '' : 'planned' %>"><%= a.auth ? 'token' : 'public' %></span></div><% }) %>
+          </div>
+        </details>
+        <% } %>
+        <% if (project.challenges) { %>
+        <details class="dd"><summary>Engineering challenges</summary>
+          <div class="pairs"><% project.challenges.forEach(c => { %><div><h4>Challenge</h4><p><%= c.c %></p></div><div><h4>How it's handled</h4><p><%= c.r %></p></div><% }) %></div>
+        </details>
+        <% } %>
+        <% if (project.decisions) { %>
+        <details class="dd"><summary>Technical decisions and trade-offs</summary>
+          <div class="pairs"><% project.decisions.forEach(c => { %><div><h4>Decision</h4><p><%= c.d %></p></div><div><h4>What it gives</h4><p><%= c.e %></p></div><% }) %></div>
+        </details>
+        <% } %>
+        <% list('Security considerations', project.security, false); list('Performance considerations', project.performance, false); list('Testing and evaluation', project.testing, false); list('Future improvements', project.future, false); %>
+        <% if (!project.future) { %><p class="muted small">Future improvements will be listed here once documented for this project.</p><% } %>
+      </section>
+
+      <section id="stack" class="block">
+        <h2>Tech stack</h2>
+        <div class="stack-grid">
+          <% Object.entries(project.stack).forEach(([k, v]) => { %><div class="tile"><h3><%= k %></h3><ul class="chips"><% v.forEach(t => { %><li><%= t %></li><% }) %></ul></div><% }) %>
+        </div>
+      </section>
+
+      <a class="card next-card" href="/projects/<%= next.slug %>"><p class="eyebrow">Next case study</p><h3><%= next.title %> →</h3><p class="muted"><%= next.tagline %></p></a>
+    </div>
+  </div>
+</article>
+<% const scripts = ['ui', 'graph']; %>
+<%- include('partials/foot', { scripts }) %>
