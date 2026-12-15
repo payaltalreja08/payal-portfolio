@@ -31,6 +31,12 @@ function createApp(overrides = {}, deps = {}) {
   // Request lifecycle, in order (documented in the "Under the Hood" section):
   app.use(pinoHttp({ logger, autoLogging: { ignore: req => req.url.startsWith('/css') || req.url.startsWith('/js') || req.url.startsWith('/fonts') } }));
   app.use(securityHeaders(config));
+  app.get('/resume.pdf', (req, res, next) => {
+    const resumePath = path.join(__dirname, '..', 'public', 'resume.pdf');
+    res.download(resumePath, 'Payal-Talreja-Resume.pdf', err => {
+      if (err) next(err);
+    });
+  });
   app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: config.isProd ? '7d' : 0 }));
   app.use(pageViews(store));
   app.use((req, res, next) => { res.locals.config = { siteUrl: config.SITE_URL }; res.locals.me = data.profile; res.locals.hasResume = false; next(); });
