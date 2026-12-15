@@ -8,7 +8,7 @@
     <p class="lead"><%= profile.intro %></p>
     <div class="actions">
       <a class="btn solid" href="#projects">View projects</a>
-      <% if (hasResume) { %><a class="btn" href="/resume.pdf" download>Download resume</a><% } %>
+      <% if (hasResume) { %><a class="btn" href="/resume.pdf" download="Payal-Talreja-Resume.pdf" target="_blank" rel="noopener">Download resume</a><% } %>
       <a class="btn" href="#contact">Contact</a>
     </div>
     <p class="social">
@@ -178,7 +178,7 @@
         <li><a href="mailto:<%= profile.email %>"><%= profile.email %></a></li>
         <li><a href="<%= profile.linkedin %>" target="_blank" rel="noopener">LinkedIn ↗</a></li>
         <li><a href="<%= profile.github %>" target="_blank" rel="noopener">GitHub ↗</a></li>
-        <% if (hasResume) { %><li><a href="/resume.pdf" download>Download resume</a></li><% } %>
+        <% if (hasResume) { %><li><a href="/resume.pdf" download="Payal-Talreja-Resume.pdf" target="_blank" rel="noopener">Download resume</a></li><% } %>
       </ul>
     </div>
     <form class="form" id="contact-form" action="/api/contact" method="post" novalidate>

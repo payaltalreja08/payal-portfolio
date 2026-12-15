@@ -33,7 +33,13 @@ function createApp(overrides = {}, deps = {}) {
   app.use(securityHeaders(config));
   app.get('/resume.pdf', (req, res, next) => {
     const resumePath = path.join(__dirname, '..', 'public', 'resume.pdf');
-    res.download(resumePath, 'Payal-Talreja-Resume.pdf', err => {
+    res.sendFile(resumePath, {
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': 'inline; filename="Payal-Talreja-Resume.pdf"',
+        'Cache-Control': 'public, max-age=3600'
+      }
+    }, err => {
       if (err) next(err);
     });
   });
