@@ -14,7 +14,7 @@ module.exports = [
     event: 'TechFiesta 2024',
     title: 'Math learning and tracking platform',
     summary:
-      'A website where students practise maths grade by grade and get scores, and parents have a login to follow their child\'s performance.',
+      'A website where students practice maths grade by grade and get scores, and parents have a login to follow their child\'s performance.',
     built: [
       'Grade-wise practice for students, with scores',
       'Email performance report sent to parents',

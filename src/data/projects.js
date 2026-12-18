@@ -109,8 +109,7 @@ module.exports = [
     solution: 'One platform for discovery, analytics, campaign offers and messaging, with scheduled data pipelines feeding the analytics.',
     metrics: [
       { v: '12', l: 'creator categories' },
-      { v: '24 h', l: 'YouTube analytics sync' },
-      { v: '≤10', l: 'recent videos per channel' }
+      { v: '24 h', l: 'YouTube analytics sync' }
     ],
     features: [
       { t: 'Brand–creator workflows with campaign pitching and campaign-scoped offers', s: 'implemented' },
@@ -133,7 +132,7 @@ module.exports = [
         { id: 'api', label: 'Express REST API', sub: 'JWT · RBAC', type: 'api', x: 255, y: 105, desc: 'REST endpoints for campaigns, pitches and offers. Brand and influencer permissions are separated with role-based access control.' },
         { id: 'socket', label: 'Socket.IO', sub: 'messaging · presence', type: 'service', x: 255, y: 285, desc: 'Real-time messaging with typing indicators, online/offline presence, access-controlled threads and campaign notifications.' },
         { id: 'mongo', label: 'MongoDB', sub: 'application data', type: 'data', x: 425, y: 195, desc: 'The MERN application database.' },
-        { id: 'airflow', label: 'Apache Airflow', sub: 'daily ETL · Docker', type: 'service', x: 425, y: 335, desc: 'Containerised workflows that sync YouTube analytics every 24 hours, for up to 10 recent videos per channel.' },
+        { id: 'airflow', label: 'Apache Airflow', sub: 'daily ETL · Docker', type: 'service', x: 425, y: 335, desc: 'Containerised workflows that sync YouTube analytics every 24 hours.' },
         { id: 'yt', label: 'YouTube Data API', sub: 'source', type: 'ext', x: 595, y: 335, desc: 'Source of channel and video analytics.' },
         { id: 'spark', label: 'Apache Spark', sub: 'metrics processing', type: 'service', x: 595, y: 200, desc: 'Processes channel and video metrics: views, likes, comments and subscribers.' }
       ],
@@ -149,7 +148,7 @@ module.exports = [
         title: 'Analytics pipeline',
         steps: [
           { t: 'Schedule', d: 'An Airflow workflow, running in Docker, fires every 24 hours.' },
-          { t: 'Extract', d: 'Pull analytics from the YouTube Data API for up to 10 recent videos per channel.' },
+          { t: 'Extract', d: 'Pull channel and video analytics from the YouTube Data API.' },
           { t: 'Transform', d: 'Apache Spark processes channel and video metrics: views, likes, comments, subscribers.' }
         ]
       },
@@ -280,35 +279,76 @@ module.exports = [
     kind: 'Full-stack · E-learning',
     status: 'Personal Project',
     tagline: 'An e-learning platform with course management, HLS video, quizzes and instructor analytics.',
-    overview: 'A MERN e-learning platform split into a backend API and a React + Vite frontend, covering course creation and purchases, video playback, interactive learning and instructor insights.',
+    overview: 'An event-driven MERN e-learning platform with secure Stripe checkout, asynchronous course enrollment, adaptive HLS video streaming and instructor analytics.',
+    problem: 'Course platforms must handle payments reliably while keeping enrollment and supporting services responsive and consistent.',
+    solution: 'SkillForge separates checkout from enrollment using Stripe webhooks, a transactional outbox, Kafka events and idempotent consumer services. Cloudinary provides adaptive HLS video delivery alongside interactive learning and analytics features.',
     features: [
-      { t: 'Course management and purchases', s: 'implemented' },
+      { t: 'Stripe checkout with secure, signed payment webhooks', s: 'implemented' },
+      { t: 'Transactional outbox and idempotent Kafka consumers for reliable enrollment events', s: 'implemented' },
+      { t: 'Docker-containerized Kafka consumer workers for enrollment, certificates, analytics and instructor revenue', s: 'implemented' },
       { t: 'JWT and Google OAuth authentication', s: 'implemented' },
-      { t: 'Cloudinary HLS video streaming and playback', s: 'implemented' },
+      { t: 'Cloudinary transcoding with HLS playback through browser-native or hls.js players', s: 'implemented' },
       { t: 'Instructor dashboards and analytics', s: 'implemented' },
-      { t: 'Reviews, video-level comments and discussions', s: 'implemented' },
-      { t: 'Interactive quizzes', s: 'implemented' }
+      { t: 'Video quizzes, comments, discussions and a Gemini doubt-solving assistant', s: 'implemented' }
     ],
     stack: {
       Frontend: ['React', 'Vite'],
-      Backend: ['Node.js', 'Express'],
+      Backend: ['Node.js', 'Express', 'Kafka', 'Stripe'],
       Data: ['MongoDB'],
-      Services: ['Cloudinary (HLS)', 'Google OAuth']
+      Services: ['Cloudinary (HLS)', 'Google OAuth', 'Google Gemini', 'Docker', 'hls.js']
     },
-    tech: ['React', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'JWT', 'Google OAuth', 'REST APIs'],
+    tech: ['React', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'JWT', 'Google OAuth', 'REST APIs', 'Kafka', 'Stripe', 'Transactional Outbox', 'Cloudinary', 'HLS', 'hls.js', 'Docker', 'Google Gemini', 'Event-Driven Architecture'],
     graph: {
       nodes: [
         { id: 'client', label: 'React + Vite', sub: 'dashboards · player', type: 'client', x: 85, y: 195, desc: 'Instructor dashboards, course creation and purchases, HLS video playback, analytics, quizzes, reviews and discussion.' },
-        { id: 'api', label: 'Express API', sub: 'JWT · OAuth', type: 'api', x: 255, y: 195, desc: 'Course management, purchases, authentication, analytics, reviews, comments and quizzes.' },
-        { id: 'google', label: 'Google OAuth', sub: 'sign-in', type: 'ext', x: 255, y: 70, desc: 'Third-party sign-in.' },
-        { id: 'mongo', label: 'MongoDB', sub: 'application data', type: 'data', x: 425, y: 120, desc: 'The application database.' },
-        { id: 'cloud', label: 'Cloudinary', sub: 'HLS streaming', type: 'ext', x: 425, y: 290, desc: 'Hosts and streams course video using HLS.' }
+        { id: 'api', label: 'Express API', sub: 'JWT · Stripe', type: 'api', x: 255, y: 195, desc: 'Course management, authenticated checkout, signed Stripe webhooks and application APIs.' },
+        { id: 'stripe', label: 'Stripe', sub: 'secure checkout', type: 'ext', x: 255, y: 70, desc: 'Handles checkout and emits signed payment events.' },
+        { id: 'kafka', label: 'Kafka', sub: 'payment events', type: 'service', x: 425, y: 195, desc: 'Publishes payment events for asynchronous, idempotent consumers.' },
+        { id: 'workers', label: 'Docker workers', sub: 'Kafka consumer groups', type: 'service', x: 595, y: 195, desc: 'Process enrollment, certificates, analytics and instructor revenue independently.' },
+        { id: 'mongo', label: 'MongoDB', sub: 'application data', type: 'data', x: 425, y: 320, desc: 'Stores courses, purchases, learning progress and supporting application data.' },
+        { id: 'cloud', label: 'Cloudinary', sub: 'HLS transcoding', type: 'ext', x: 595, y: 70, desc: 'Transcodes course videos for adaptive HLS playback in browsers.' }
       ],
-      edges: [{ from: 'client', to: 'api' }, { from: 'api', to: 'google' }, { from: 'api', to: 'mongo' }, { from: 'api', to: 'cloud' }, { from: 'client', to: 'cloud' }],
-      trace: ['client', 'api', 'mongo', 'api', 'cloud', 'client']
+      edges: [
+        { from: 'client', to: 'api' }, { from: 'api', to: 'stripe' }, { from: 'stripe', to: 'api', label: 'webhook' },
+        { from: 'api', to: 'kafka', label: 'payment event' }, { from: 'kafka', to: 'workers' },
+        { from: 'api', to: 'mongo' }, { from: 'client', to: 'cloud' }, { from: 'workers', to: 'mongo' }
+      ],
+      trace: ['client', 'api', 'stripe', 'api', 'kafka', 'workers', 'mongo'],
+      traceLabel: 'Trace a purchase'
     },
-    backend: ['Node.js and Express API with JWT and Google OAuth.', 'Cloudinary HLS streaming, instructor analytics, reviews, video-level comments, quizzes.'],
-    frontend: ['React + Vite client with instructor dashboards, course creation and purchases, HLS playback, analytics, quizzes, reviews and discussion.'],
+    workflows: [
+      {
+        title: 'Secure purchase',
+        steps: [
+          { t: 'Checkout', d: 'The client creates a Stripe checkout session through the Express API.' },
+          { t: 'Verify webhook', d: 'Stripe sends a signed webhook; the API verifies it before publishing payment state.' },
+          { t: 'Publish reliably', d: 'The transactional outbox stores payment state and publishes an event to Kafka.' },
+          { t: 'Enroll once', d: 'Idempotent Kafka consumers process the event once and update enrollment and supporting services.' }
+        ]
+      },
+      {
+        title: 'Adaptive video playback',
+        steps: [
+          { t: 'Transcode', d: 'Cloudinary transcodes course uploads for HLS-compatible adaptive playback.' },
+          { t: 'Select player', d: 'The React client uses browser-native HLS support or hls.js when required.' },
+          { t: 'Track learning', d: 'Quizzes, comments and progress remain connected to the learning experience.' }
+        ]
+      }
+    ],
+    backend: [
+      'Node.js and Express API with JWT, Google OAuth and signed Stripe webhook validation.',
+      'Transactional outbox for reliable payment events and idempotent Kafka consumer processing.',
+      'Dockerized Kafka consumer workers for enrollment, certificates, analytics and instructor revenue.',
+      'Gemini-powered doubt-solving assistant.'
+    ],
+    frontend: [
+      'React + Vite client with course management, secure checkout, HLS playback, quizzes and video-level comments.',
+      'hls.js fallback alongside browser-native HLS playback.',
+      'Instructor analytics dashboard for course and revenue insights.'
+    ],
+    database: ['MongoDB stores courses, purchases, learning progress and supporting application data.'],
+    security: ['Signed Stripe webhook verification.', 'JWT and Google OAuth authentication.', 'Idempotent event processing to prevent duplicate purchases.'],
+    performance: ['Kafka decouples payment processing from enrollment and supporting background services.', 'HLS adaptive streaming supports efficient video playback across devices.'],
     links: { github: [gh('Backend repository', 'https://github.com/payaltalreja08/SkillForge-Backend'), gh('Frontend repository', 'https://github.com/payaltalreja08/SkillForge-Frontend')], live: '' }
   },
 

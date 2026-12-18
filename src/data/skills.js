@@ -23,7 +23,9 @@ module.exports = {
     { name: 'Socket.IO', tags: ['Socket.IO'] },
     { name: 'JWT auth', tags: ['JWT'] },
     { name: 'RBAC', tags: ['RBAC'] },
-    { name: 'OAuth', tags: ['GitHub OAuth', 'Google OAuth'] }
+    { name: 'OAuth', tags: ['GitHub OAuth', 'Google OAuth'] },
+    { name: 'Kafka', tags: ['Kafka'] },
+    { name: 'Stripe', tags: ['Stripe'] }
   ],
   Databases: [
     { name: 'MongoDB', tags: ['MongoDB'] },
