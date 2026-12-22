@@ -33,7 +33,7 @@ module.exports = {
   achievements: [
     'Selected among the top 200 candidates across multiple colleges at Mastercard Code for Change, earning a Software Engineering internship.',
     'Solved 300+ DSA problems across LeetCode, GeeksforGeeks and CodeChef; top 6.9% of LeetCode users in 2024.',
-    'Completed a 40-hour Java Backend Development using Spring Boot course at PICT and built a Digital Wallet application.',
+    'Completed a 40-hour Java Backend Development using Spring Boot course at PICT and built a Digital Banking microservices application.',
     'Runner-up in the PICT department-level debate competition.'
   ]
 };

@@ -14,11 +14,10 @@
     <p class="social">
       <a href="<%= profile.github %>" target="_blank" rel="noopener">GitHub ↗</a>
       <a href="<%= profile.linkedin %>" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a href="<%= profile.leetcode %>" target="_blank" rel="noopener">LeetCode ↗</a>
     </p>
   </div>
   <div class="hero-visual">
-    <%- include('partials/graph', { graph: heroGraph, label: 'Interactive system map', id: 'graph-hero' }) %>
+    <%- include('partials/graph', { graph: heroGraph, label: 'Interactive system map', id: 'graph-hero', hideBar: true }) %>
   </div>
 </section>
 

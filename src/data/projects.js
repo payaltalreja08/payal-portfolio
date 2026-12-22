@@ -217,60 +217,92 @@ module.exports = [
   },
 
   {
-    slug: 'digital-wallet',
-    title: 'Digital Wallet',
-    kind: 'Backend · Spring Boot',
+    slug: 'digital-banking',
+    title: 'Digital Banking Microservices',
+    kind: 'Backend · Microservices',
     status: 'Personal Project',
-    tagline: 'A production-style Spring Boot backend for wallets, peer-to-peer transfers and spending analytics.',
-    overview: 'A stateless, JWT-secured REST backend. Every user gets a wallet on registration and can move money to other users, see history and view spending analytics.',
-    metrics: [{ v: '9', l: 'REST endpoints' }, { v: 'Java 17', l: 'Spring Boot 3.2.4' }],
+    tagline: 'A distributed digital banking platform for accounts, secure transfers, fraud detection and Razorpay payments.',
+    overview: 'A microservices-based digital banking platform that separates account management, transactions, payments, fraud detection, notifications and public routing across independently deployed Spring Boot services.',
+    problem: 'Banking workflows span account state, external payments, fraud checks and compensating actions, making a single tightly coupled service difficult to secure and scale.',
+    solution: 'Digital Banking coordinates domain services through Spring Cloud Gateway, OpenFeign and Kafka, with Redis-backed OTP and fraud controls plus MySQL persistence for reliable account and transaction state.',
+    metrics: [{ v: '6', l: 'Spring services' }, { v: '9+', l: 'Kafka event topics' }, { v: 'Java 17', l: 'Spring Boot 3.2.0' }],
     features: [
-      { t: 'Signup and login with JWT tokens', s: 'implemented' },
-      { t: 'Wallet created automatically for every user', s: 'implemented' },
-      { t: 'Peer-to-peer transfers between registered users', s: 'implemented' },
-      { t: 'Balance inquiries and transaction history', s: 'implemented' },
-      { t: 'QR code generated for every user (ZXing)', s: 'implemented' },
-      { t: 'Analytics: total and monthly spending', s: 'implemented' },
-      { t: 'Global exception handling with consistent API errors', s: 'implemented' },
-      { t: 'Matching React/Vite frontend', s: 'in progress' }
+      { t: 'Create and manage bank accounts, balances and account status', s: 'implemented' },
+      { t: 'Initiate and track transfers between accounts', s: 'implemented' },
+      { t: 'Detect suspicious transactions with Redis-based velocity and amount rules', s: 'implemented' },
+      { t: 'Verify risky transactions through five-minute OTP step-up authentication', s: 'implemented' },
+      { t: 'Refund and cancel failed or unverified transactions', s: 'implemented' },
+      { t: 'Create Razorpay payment orders and process webhooks', s: 'implemented' },
+      { t: 'Publish account, transaction, fraud, payment and notification events through Kafka', s: 'implemented' },
+      { t: 'Route public APIs and apply gateway rate limits', s: 'implemented' }
     ],
     stack: {
-      Backend: ['Java 17', 'Spring Boot 3.2.4', 'Spring Security', 'Spring Data JPA (Hibernate)'],
-      Data: ['PostgreSQL'],
-      Libraries: ['ZXing', 'SLF4J']
+      Services: ['Java 17', 'Spring Boot 3.2.0', 'Spring Cloud', 'OpenFeign'],
+      Gateway: ['Spring Cloud Gateway', 'Rate limiting'],
+      Messaging: ['Apache Kafka'],
+      Data: ['MySQL 8.0', 'Redis'],
+      Payments: ['Razorpay'],
+      Operations: ['Maven', 'Docker', 'Docker Compose']
     },
-    tech: ['Java', 'Spring Boot', 'Spring Security', 'PostgreSQL', 'SQL', 'JWT', 'REST APIs'],
+    tech: ['Java', 'Spring Boot', 'Spring Cloud', 'Apache Kafka', 'MySQL', 'Redis', 'Razorpay', 'Docker'],
     graph: {
       nodes: [
-        { id: 'client', label: 'API client', sub: 'React/Vite (in progress)', type: 'client', x: 85, y: 195, desc: 'Any HTTP client. A React/Vite frontend is in development.' },
-        { id: 'sec', label: 'Spring Security', sub: 'stateless JWT', type: 'api', x: 255, y: 195, desc: 'Authenticates each request from its JWT. No server-side session.' },
-        { id: 'ctrl', label: 'REST controllers', sub: 'auth · wallet · tx', type: 'service', x: 425, y: 195, desc: 'Endpoints for auth, wallet, transactions, QR codes and analytics.' },
-        { id: 'err', label: 'Exception handler', sub: 'global', type: 'service', x: 425, y: 70, desc: 'Centralised error management for consistent API responses.' },
-        { id: 'qr', label: 'ZXing', sub: 'QR PNG', type: 'ext', x: 425, y: 320, desc: 'Generates a unique QR code image for each user.' },
-        { id: 'jpa', label: 'Spring Data JPA', sub: 'Hibernate', type: 'service', x: 595, y: 120, desc: 'ORM layer.' },
-        { id: 'pg', label: 'PostgreSQL', sub: 'walletdb', type: 'data', x: 595, y: 270, desc: 'Stores users, wallets and transactions.' }
+        { id: 'client', label: 'API client', sub: 'web · mobile · dev', type: 'client', x: 85, y: 195, desc: 'Public client applications and development tools.' },
+        { id: 'gateway', label: 'API Gateway', sub: 'Spring Cloud · 8080', type: 'api', x: 255, y: 195, desc: 'Routes public requests to domain services and applies rate limiting.' },
+        { id: 'account', label: 'Account Service', sub: '8081', type: 'service', x: 425, y: 70, desc: 'Creates accounts, checks balances and manages account state.' },
+        { id: 'transaction', label: 'Transaction Service', sub: '8082', type: 'service', x: 425, y: 195, desc: 'Transfers funds, verifies OTP and compensates failed transactions.' },
+        { id: 'payment', label: 'Payment Service', sub: '8083', type: 'service', x: 425, y: 320, desc: 'Creates Razorpay orders and processes payment webhooks.' },
+        { id: 'fraud', label: 'Fraud Detection', sub: '8084', type: 'service', x: 595, y: 195, desc: 'Runs velocity, amount and balance-based fraud checks.' },
+        { id: 'kafka', label: 'Kafka', sub: 'event backbone', type: 'ext', x: 595, y: 70, desc: 'Carries transaction, fraud, payment and notification events.' },
+        { id: 'redis', label: 'Redis', sub: 'OTP · velocity', type: 'data', x: 595, y: 320, desc: 'Stores short-lived OTP and fraud rule state.' },
+        { id: 'mysql', label: 'MySQL', sub: 'account · tx data', type: 'data', x: 765, y: 195, desc: 'Persists domain account and transaction records.' }
       ],
       edges: [
-        { from: 'client', to: 'sec' }, { from: 'sec', to: 'ctrl' }, { from: 'ctrl', to: 'err' },
-        { from: 'ctrl', to: 'qr' }, { from: 'ctrl', to: 'jpa' }, { from: 'jpa', to: 'pg' }
+        { from: 'client', to: 'gateway' }, { from: 'gateway', to: 'account' },
+        { from: 'gateway', to: 'transaction' }, { from: 'gateway', to: 'payment' },
+        { from: 'transaction', to: 'fraud' }, { from: 'transaction', to: 'kafka' },
+        { from: 'fraud', to: 'redis' }, { from: 'fraud', to: 'kafka' },
+        { from: 'account', to: 'mysql' }, { from: 'transaction', to: 'mysql' },
+        { from: 'payment', to: 'kafka' }
       ],
-      trace: ['client', 'sec', 'ctrl', 'jpa', 'pg', 'jpa', 'ctrl', 'sec', 'client']
+      trace: ['client', 'gateway', 'transaction', 'fraud', 'kafka', 'transaction', 'account', 'mysql']
     },
-    api: [
-      { m: 'POST', p: '/api/auth/signup', d: 'Create a new account', auth: false },
-      { m: 'POST', p: '/api/auth/login', d: 'Authenticate and receive a JWT', auth: false },
-      { m: 'GET', p: '/api/wallet/balance', d: 'Current balance', auth: true },
-      { m: 'POST', p: '/api/wallet/add-money', d: 'Add funds to your own wallet', auth: true },
-      { m: 'POST', p: '/api/transactions/send', d: 'Send money to another user by ID', auth: true },
-      { m: 'GET', p: '/api/transactions/history', d: 'Sent and received history', auth: true },
-      { m: 'GET', p: '/api/qr/generate?userId={id}', d: 'User ID as a PNG QR code', auth: true },
-      { m: 'GET', p: '/api/analytics/total-spent', d: 'Sum of all outgoing transfers', auth: true },
-      { m: 'GET', p: '/api/analytics/monthly-spending', d: 'Spending grouped by month', auth: true }
+    workflows: [
+      {
+        title: 'Money transfer',
+        steps: [
+          { t: 'Initiate', d: 'The client sends a transfer through the API Gateway.' },
+          { t: 'Detect fraud', d: 'Transaction Service publishes transaction.initiated for fraud evaluation.' },
+          { t: 'Step up when risky', d: 'A verification-required transaction generates a five-minute Redis-backed OTP.' },
+          { t: 'Complete or compensate', d: 'OTP verification completes and credits the transfer; failure refunds or cancels it.' }
+        ]
+      },
+      {
+        title: 'Razorpay payment',
+        steps: [
+          { t: 'Create order', d: 'Payment Service creates a Razorpay order.' },
+          { t: 'Receive webhook', d: 'Razorpay callbacks are processed by the payment webhook endpoint.' },
+          { t: 'Publish result', d: 'Payment completion or failure is published to Kafka.' },
+          { t: 'Notify', d: 'Notification Service consumes the event and records or sends the application notification.' }
+        ]
+      }
     ],
-    backend: ['Java 17 with Spring Boot 3.2.4 and Spring Security.', 'Stateless JWT authentication; token lifetime configured by environment.', 'Centralised exception handling and SLF4J logging.'],
-    database: ['PostgreSQL via Spring Data JPA (Hibernate).', 'Hibernate manages the schema in development.'],
-    security: ['Stateless JWT-based authentication.', 'Every endpoint except signup and login requires a token.', 'JWT secret and database credentials come from configuration, not code.'],
-    links: { github: [gh('GitHub repository', 'https://github.com/payaltalreja08/DigitalWallet_SpringBoot')], live: '' }
+    api: [
+      { m: 'POST', p: '/api/v1/accounts', d: 'Create a bank account', auth: false },
+      { m: 'GET', p: '/api/v1/accounts/{accountNumber}/balance', d: 'Get account balance', auth: false },
+      { m: 'PUT', p: '/api/v1/accounts/{accountNumber}/block', d: 'Block an account', auth: false },
+      { m: 'POST', p: '/api/v1/transactions/transfer', d: 'Initiate a money transfer', auth: false },
+      { m: 'POST', p: '/api/v1/transactions/{transactionId}/verify?otp=123456', d: 'Verify transaction OTP', auth: false },
+      { m: 'POST', p: '/api/v1/payments/create-order', d: 'Create a Razorpay order', auth: false },
+      { m: 'POST', p: '/api/v1/payments/webhook', d: 'Receive Razorpay webhooks', auth: false }
+    ],
+    backend: ['Six focused Spring Boot services: gateway, account, transaction, payment, fraud detection and notification.', 'OpenFeign enables typed synchronous inter-service calls; Kafka distributes domain events asynchronously.', 'Redis stores short-lived OTP data and supports fraud velocity rules.'],
+    database: ['MySQL 8.0 stores account and transaction domain data.', 'Separate service modules keep domain persistence independent and Docker Compose provides local infrastructure.'],
+    security: ['Redis-backed OTP step-up verification expires after five minutes.', 'Fraud rules flag high velocity, suspicious amounts and transfers above 90% of balance.', 'Razorpay secrets and database passwords are supplied through environment variables rather than source control.'],
+    performance: ['Redis avoids repeated database reads for fraud velocity and OTP state.', 'Kafka decouples fraud, payment and notification processing from direct request flows.', 'Gateway rate limiting protects public routes from excessive traffic.'],
+    testing: ['Health endpoints are available for every service and the API Gateway.', 'Docker Compose can start MySQL, Redis, Kafka and ZooKeeper for local integration testing.'],
+    future: ['Add centralized observability with metrics, traces and structured logs.', 'Introduce authentication and authorization at the API Gateway.', 'Add end-to-end contract and resilience tests for Kafka and OpenFeign flows.', 'Containerize and deploy the complete platform to a Kubernetes cluster.'],
+    links: { github: [gh('GitHub repository', 'https://github.com/payaltalreja08/Digital-Banking')], live: '' }
   },
 
   {

@@ -57,6 +57,7 @@
       edgeEls.forEach(function (x) { x.path.classList.remove('hot'); });
     }
     function setCaption(n, extra) {
+      if (!caption) return;
       caption.textContent = '';
       var b = document.createElement('b'); b.textContent = n.label; caption.appendChild(b);
       caption.appendChild(document.createTextNode(' (' + n.sub + '): ' + n.desc + ' '));
@@ -74,8 +75,8 @@
       });
       setCaption(byId[id]);
     }
-    function toggle(id) { if (running) return; if (selected === id) { clear(); selected = null; caption.textContent = 'Select a component to see what it does.'; } else select(id); }
-    host.addEventListener('click', function () { if (!running && selected) { clear(); selected = null; caption.textContent = 'Select a component to see what it does.'; } });
+    function toggle(id) { if (running) return; if (selected === id) { clear(); selected = null; if (caption) caption.textContent = 'Select a component to see what it does.'; } else select(id); }
+    host.addEventListener('click', function () { if (!running && selected) { clear(); selected = null; if (caption) caption.textContent = 'Select a component to see what it does.'; } });
 
     function edgeBetween(a, b) {
       for (var i = 0; i < g.edges.length; i++) { var e = g.edges[i]; if ((e.from === a && e.to === b) || (e.from === b && e.to === a)) return i; }

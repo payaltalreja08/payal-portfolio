@@ -1,10 +1,13 @@
-<%# params: graph, label, id %>
+<%# params: graph, label, id, hideBar %>
+<% hideBar = typeof hideBar !== 'undefined' && hideBar; %>
 <div class="graph-block" data-graph-root>
   <div class="graph-scroll" tabindex="0" role="region" aria-label="<%= label %> (scrollable diagram)">
     <div class="graph" id="<%= id %>" data-graph="<%= jsonAttr(graph) %>"></div>
   </div>
-  <div class="graph-bar">
-    <p class="graph-caption" data-caption aria-live="polite">Select a component to see what it does.</p>
-    <% if (graph.trace) { %><button class="btn small" type="button" data-trace><%= graph.traceLabel || 'Trace a request' %></button><% } %>
-  </div>
+  <% if (!hideBar) { %>
+    <div class="graph-bar">
+      <p class="graph-caption" data-caption aria-live="polite">Select a component to see what it does.</p>
+      <% if (graph.trace) { %><button class="btn small" type="button" data-trace><%= graph.traceLabel || 'Trace a request' %></button><% } %>
+    </div>
+  <% } %>
 </div>

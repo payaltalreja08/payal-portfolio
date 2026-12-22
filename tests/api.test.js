@@ -38,7 +38,7 @@ describe('pages', () => {
   const { app } = makeApp();
   it('renders home and every case study', async () => {
     await request(app).get('/').expect(200).expect(/Payal Talreja/);
-    for (const s of ['gittalk', 'collabrix', 'nebula-flow', 'digital-wallet', 'skillforge', 'code-flow-x']) await request(app).get(`/projects/${s}`).expect(200);
+    for (const s of ['gittalk', 'collabrix', 'nebula-flow', 'digital-banking', 'skillforge', 'code-flow-x']) await request(app).get(`/projects/${s}`).expect(200);
   });
   it('renders an HTML 404', async () => { await request(app).get('/nope').set('Accept', 'text/html').expect(404).expect(/Page not found/); });
   it('does not mention removed content', async () => { const r = await request(app).get('/'); expect(r.text).not.toMatch(/Barclays/i); });
