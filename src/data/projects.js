@@ -120,12 +120,12 @@ module.exports = [
       { t: 'Campaign notifications', s: 'implemented' }
     ],
     stack: {
-      Frontend: ['React'],
+      Frontend: ['React', 'Tailwind CSS'],
       Backend: ['Node.js', 'Express', 'Socket.IO'],
       Data: ['MongoDB', 'Apache Airflow', 'Apache Spark', 'YouTube Data API'],
       Infra: ['Docker']
     },
-    tech: ['React', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'REST APIs', 'JWT', 'RBAC', 'Socket.IO', 'Apache Airflow', 'Apache Spark', 'ETL Pipelines', 'Docker', 'Event-Driven Architecture'],
+    tech: ['React', 'Tailwind CSS', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'REST APIs', 'JWT', 'RBAC', 'Socket.IO', 'Apache Airflow', 'Apache Spark', 'ETL Pipelines', 'Docker', 'Event-Driven Architecture'],
     graph: {
       nodes: [
         { id: 'client', label: 'React client', sub: 'brands · creators', type: 'client', x: 85, y: 195, desc: 'The web app used by brands and creators.' },
@@ -244,7 +244,7 @@ module.exports = [
       Payments: ['Razorpay'],
       Operations: ['Maven', 'Docker', 'Docker Compose']
     },
-    tech: ['Java', 'Spring Boot', 'Spring Cloud', 'Apache Kafka', 'MySQL', 'Redis', 'Razorpay', 'Docker'],
+    tech: ['Java', 'Spring Boot', 'Spring Cloud', 'Apache Kafka', 'MySQL', 'Redis', 'Razorpay', 'Docker', 'Event-Driven Architecture', 'Microservices', 'Saga pattern'],
     graph: {
       nodes: [
         { id: 'client', label: 'API client', sub: 'web · mobile · dev', type: 'client', x: 85, y: 195, desc: 'Public client applications and development tools.' },
@@ -324,12 +324,12 @@ module.exports = [
       { t: 'Video quizzes, comments, discussions and a Gemini doubt-solving assistant', s: 'implemented' }
     ],
     stack: {
-      Frontend: ['React', 'Vite'],
+      Frontend: ['React', 'Vite', 'Tailwind CSS'],
       Backend: ['Node.js', 'Express', 'Kafka', 'Stripe'],
       Data: ['MongoDB'],
       Services: ['Cloudinary (HLS)', 'Google OAuth', 'Google Gemini', 'Docker', 'hls.js']
     },
-    tech: ['React', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'JWT', 'Google OAuth', 'REST APIs', 'Kafka', 'Stripe', 'Transactional Outbox', 'Cloudinary', 'HLS', 'hls.js', 'Docker', 'Google Gemini', 'Event-Driven Architecture'],
+    tech: ['React', 'Tailwind CSS', 'Node.js', 'Express', 'MongoDB', 'JavaScript', 'JWT', 'Google OAuth', 'REST APIs', 'Kafka', 'Stripe', 'Transactional Outbox', 'Cloudinary', 'HLS', 'hls.js', 'Docker', 'Google Gemini', 'Event-Driven Architecture'],
     graph: {
       nodes: [
         { id: 'client', label: 'React + Vite', sub: 'dashboards · player', type: 'client', x: 85, y: 195, desc: 'Instructor dashboards, course creation and purchases, HLS video playback, analytics, quizzes, reviews and discussion.' },

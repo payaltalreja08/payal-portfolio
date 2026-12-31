@@ -17,7 +17,7 @@
     nameEl.textContent = s.name;
     linksEl.textContent = '';
     if (s.level === 'practical') {
-      textEl.textContent = 'Used in project or role work (' + s.category + ').' + (s.evidence ? ' ' + s.evidence : '');
+      textEl.textContent = (s.usedIn.length ? 'Used in project or role work (' + s.category + ').' : '') + (s.evidence ? (s.usedIn.length ? ' ' : '') + s.evidence : '');
       s.usedIn.forEach(function (u) {
         var li = document.createElement('li'), a = document.createElement('a'), sm = document.createElement('small');
         a.href = u.href; a.textContent = u.label;
@@ -33,7 +33,7 @@
       var name = b.getAttribute('data-skill');
       if (b.getAttribute('aria-pressed') === 'true') {
         b.setAttribute('aria-pressed', 'false'); nameEl.textContent = 'Pick a technology'; linksEl.textContent = '';
-        textEl.textContent = 'Filled chips are backed by a project or role. Outlined chips are skills I list but can\'t point to a project for yet.';
+        textEl.textContent = 'Filled chips are backed by a project, role, or hands-on practice. Outlined chips are skills I list but haven\'t linked to an example yet.';
       } else show(name);
     });
   });

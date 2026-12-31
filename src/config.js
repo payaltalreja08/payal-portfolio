@@ -7,6 +7,7 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   LOG_LEVEL: z.string().default('info'),
   SITE_URL: z.string().url().default('http://localhost:3000'),
+  RESUME_URL: z.string().url().refine(value => /^https?:\/\//i.test(value), 'must use http or https').optional(),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   STORAGE_DIR: z.string().default(path.join(__dirname, '..', 'storage')),
   GEMINI_API_KEY: z.string().optional(),

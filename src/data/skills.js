@@ -6,13 +6,13 @@ module.exports = {
     { name: 'Python', tags: ['Python'] },
     { name: 'JavaScript', tags: ['JavaScript'] },
     { name: 'SQL', tags: ['SQL'] },
-    { name: 'C++', tags: [], note: 'Listed on the résumé.' }
+    { name: 'C++', tags: [], practice: 'Used to solve data structures and algorithms problems.' }
   ],
   'Frontend Development': [
     { name: 'React', tags: ['React'] },
     { name: 'Vue.js', tags: ['Vue.js'] },
     { name: 'Pinia', tags: ['Pinia'] },
-    { name: 'Tailwind CSS', tags: [], note: 'Listed on GitHub profile.' }
+    { name: 'Tailwind CSS', tags: ['Tailwind CSS'] }
   ],
   'Backend Engineering': [
     { name: 'Node.js', tags: ['Node.js'] },
@@ -48,13 +48,13 @@ module.exports = {
     { name: 'ETL pipelines', tags: ['ETL Pipelines'] }
   ],
   'System Design': [
-    { name: 'Event-driven architecture', tags: ['Event-Driven Architecture'] },
+    { name: 'Event-driven architecture', tags: ['Event-Driven Architecture', 'Apache Kafka'] },
     { name: 'SOLID', tags: [], note: 'Listed on the résumé.' },
     { name: 'Design patterns', tags: [], note: 'Listed on the résumé.' },
-    { name: 'Microservices', tags: [], note: 'Listed on the résumé.' },
+    { name: 'Microservices', tags: ['Microservices'] },
     { name: 'Caching', tags: [], note: 'Listed on the résumé.' },
-    { name: 'Message queues', tags: [], note: 'Listed on the résumé.' },
-    { name: 'Saga pattern', tags: [], note: 'Listed on the résumé.' }
+    { name: 'Message queues', tags: ['Apache Kafka'] },
+    { name: 'Saga pattern', tags: ['Saga pattern'] }
   ],
   'Developer Tools': [
     { name: 'Docker', tags: ['Docker'] },

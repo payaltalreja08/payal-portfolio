@@ -25,7 +25,32 @@ describe('content API', () => {
     const r = await request(app).get('/api/skills').expect(200);
     const all = r.body.flatMap(g => g.items);
     expect(all.find(s => s.name === 'FastAPI').level).toBe('practical');
-    expect(all.find(s => s.name === 'Microservices').level).toBe('conceptual');
+    expect(all.find(s => s.name === 'Microservices').level).toBe('practical');
+  });
+  it('links demonstrated digital banking system design skills to its case study', async () => {
+    const r = await request(app).get('/api/skills').expect(200);
+    const all = r.body.flatMap(g => g.items);
+    for (const name of ['Event-driven architecture', 'Microservices', 'Message queues', 'Saga pattern']) {
+      const skill = all.find(s => s.name === name);
+      expect(skill.level).toBe('practical');
+      expect(skill.usedIn.some(project => project.label === 'Digital Banking Microservices')).toBe(true);
+    }
+    expect(all.find(s => s.name === 'Caching').level).toBe('conceptual');
+  });
+  it('backs C++ with DSA practice and Tailwind CSS with its frontend projects', async () => {
+    const r = await request(app).get('/api/skills').expect(200);
+    const all = r.body.flatMap(g => g.items);
+    const cpp = all.find(s => s.name === 'C++');
+    expect(cpp.level).toBe('practical');
+    expect(cpp.evidence).toMatch(/data structures and algorithms/i);
+    const tailwind = all.find(s => s.name === 'Tailwind CSS');
+    expect(tailwind.level).toBe('practical');
+    expect(tailwind.usedIn.map(project => project.label)).toEqual(expect.arrayContaining(['Collabrix', 'SkillForge']));
+    for (const slug of ['collabrix', 'skillforge']) {
+      const project = await request(app).get(`/api/projects/${slug}`).expect(200);
+      expect(project.body.stack.Frontend).toContain('React');
+      expect(project.body.stack.Frontend).toContain('Tailwind CSS');
+    }
   });
   it('sets security headers', async () => {
     const r = await request(app).get('/');
@@ -42,6 +67,13 @@ describe('pages', () => {
   });
   it('renders an HTML 404', async () => { await request(app).get('/nope').set('Accept', 'text/html').expect(404).expect(/Page not found/); });
   it('does not mention removed content', async () => { const r = await request(app).get('/'); expect(r.text).not.toMatch(/Barclays/i); });
+  it('uses a configured hosted resume URL without removing the local default', async () => {
+    const local = await request(app).get('/').expect(200);
+    expect(local.text).toContain('href="/resume.pdf"');
+    const hosted = makeApp({ RESUME_URL: 'https://drive.google.com/file/d/resume-id/view' });
+    const hostedPage = await request(hosted.app).get('/').expect(200);
+    expect(hostedPage.text).toContain('href="https://drive.google.com/file/d/resume-id/view"');
+  });
 });
 
 describe('contact', () => {

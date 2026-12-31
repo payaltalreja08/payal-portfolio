@@ -7,7 +7,8 @@ const { docs } = require('./api');
 function createPagesRouter({ config, assistant }) {
   const router = express.Router();
   const pub = path.join(__dirname, '..', '..', 'public');
-  const hasResume = () => fs.existsSync(path.join(pub, 'resume.pdf'));
+  const resumeUrl = config.RESUME_URL || '/resume.pdf';
+  const hasResume = () => Boolean(config.RESUME_URL) || fs.existsSync(path.join(pub, 'resume.pdf'));
   // Resolves public/images/<name>.(jpg|jpeg|png|webp) so adding a photo needs no code change.
   const findImage = name => { const ext = ['jpg', 'jpeg', 'png', 'webp'].find(e => fs.existsSync(path.join(pub, 'images', `${name}.${e}`))); return ext ? `/images/${name}.${ext}` : null; };
   const jsonAttr = obj => JSON.stringify(obj);
@@ -15,7 +16,7 @@ function createPagesRouter({ config, assistant }) {
   router.get('/', (req, res) => res.render('home', {
     ...data, title: `${data.profile.name} · ${data.profile.title}`,
     description: `${data.profile.headline} ${data.profile.positioning}.`,
-    path: '/', docs, assistantMode: assistant.mode, jsonAttr, hasResume: hasResume(),
+    path: '/', docs, assistantMode: assistant.mode, jsonAttr, hasResume: hasResume(), resumeUrl, externalResume: Boolean(config.RESUME_URL),
     heroGraph: require('../data/hero-graph'), findImage
   }));
 
@@ -24,7 +25,7 @@ function createPagesRouter({ config, assistant }) {
     if (i < 0) return next();
     const project = data.projects[i];
     res.render('project', {
-      ...data, project, next: data.projects[(i + 1) % data.projects.length], jsonAttr, findImage, hasResume: hasResume(),
+      ...data, project, next: data.projects[(i + 1) % data.projects.length], jsonAttr, findImage, hasResume: hasResume(), resumeUrl, externalResume: Boolean(config.RESUME_URL),
       title: `${project.title} case study · ${data.profile.name}`, description: project.tagline, path: `/projects/${project.slug}`
     });
   });

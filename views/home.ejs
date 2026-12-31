@@ -8,7 +8,7 @@
     <p class="lead"><%= profile.intro %></p>
     <div class="actions">
       <a class="btn solid" href="#projects">View projects</a>
-      <% if (hasResume) { %><a class="btn" href="/resume.pdf" download="Payal-Talreja-Resume.pdf" target="_blank" rel="noopener">Download resume</a><% } %>
+      <% if (hasResume) { %><a class="btn" href="<%= resumeUrl %>"<% if (!externalResume) { %> download="Payal-Talreja-Resume.pdf"<% } %> target="_blank" rel="noopener">Download resume</a><% } %>
       <a class="btn" href="#contact">Contact</a>
     </div>
     <p class="social">
@@ -120,7 +120,7 @@
     <aside class="skill-detail" id="skill-detail" aria-live="polite">
       <p class="eyebrow">Selected</p>
       <h3 data-sd-name>Pick a technology</h3>
-      <p class="muted" data-sd-text>Filled chips are backed by a project or role. Outlined chips are skills I list but can't point to a project for yet.</p>
+      <p class="muted" data-sd-text>Filled chips are backed by a project, role, or hands-on practice. Outlined chips are skills I list but haven't linked to an example yet.</p>
       <ul class="sd-links" data-sd-links></ul>
     </aside>
   </div>
@@ -177,7 +177,7 @@
         <li><a href="mailto:<%= profile.email %>"><%= profile.email %></a></li>
         <li><a href="<%= profile.linkedin %>" target="_blank" rel="noopener">LinkedIn ↗</a></li>
         <li><a href="<%= profile.github %>" target="_blank" rel="noopener">GitHub ↗</a></li>
-        <% if (hasResume) { %><li><a href="/resume.pdf" download="Payal-Talreja-Resume.pdf" target="_blank" rel="noopener">Download resume</a></li><% } %>
+        <% if (hasResume) { %><li><a href="<%= resumeUrl %>"<% if (!externalResume) { %> download="Payal-Talreja-Resume.pdf"<% } %> target="_blank" rel="noopener">Download resume</a></li><% } %>
       </ul>
     </div>
     <form class="form" id="contact-form" action="/api/contact" method="post" novalidate>
